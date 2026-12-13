@@ -1,9 +1,23 @@
 {
-  "name": "CashFlow \u2013 Personal Finance Tracker",
+  "name": "CashFlow – Personal Finance Tracker",
   "short_name": "CashFlow",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f6f8f6",
   "theme_color": "#16865b",
-  "description": "Local-first expense tracker and budget planner in INR."
+  "description": "Local-first expense tracker and budget planner in INR.",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
