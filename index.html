@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16865b">
+<meta name="description" content="CashFlow personal expense tracker. Your data stays on this device.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CashFlow – Expense Tracker</title>
+<style>
+:root{--green:#16865b;--green2:#e8f5ee;--ink:#17231d;--muted:#718078;--line:#e6ece8;--bg:#f6f8f6;--white:#fff;--red:#c84b4b;--amber:#946200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:900px;margin:auto;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 2px 16px}.brand{font-size:26px;font-weight:800;letter-spacing:-.8px;color:var(--green)}.sub{font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:700}.pill{font-size:11px;background:var(--green2);color:var(--green);padding:6px 10px;border-radius:99px;font-weight:700}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 15px}.tab{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;color:var(--muted);white-space:nowrap}.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.page{display:none}.page.active{display:block}.monthrow{display:flex;align-items:center;justify-content:space-between;margin:3px 0 12px}.monthrow button{border:0;background:#fff;border-radius:10px;padding:8px 12px;color:var(--green);font-weight:700}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;min-width:0}.card.wide{grid-column:1/-1}.label{font-size:12px;color:var(--muted);font-weight:600}.amount{font-size:clamp(21px,5vw,28px);font-weight:800;letter-spacing:-.7px;margin-top:5px;overflow-wrap:anywhere}.green{color:var(--green)}.red{color:var(--red)}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.linkbtn{border:0;background:none;color:var(--green);font-weight:700;padding:5px}
+.rowitem{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}.ico{width:40px;height:40px;border-radius:13px;background:var(--green2);display:grid;place-items:center;font-size:19px}.rowmain{flex:1;min-width:0}.rowmain b{display:block;font-size:14px}.rowmain small{color:var(--muted)}.rowamt{font-weight:750;white-space:nowrap}.empty{padding:24px 12px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:15px}
+.primary{background:var(--green);color:#fff;border:0;border-radius:13px;padding:12px 16px;font-weight:750}.secondary{background:#fff;color:var(--green);border:1px solid var(--line);border-radius:13px;padding:11px 14px;font-weight:700}.danger{color:var(--red);background:#fff;border:1px solid #f0dada;border-radius:10px;padding:7px 10px}
+.fab{position:fixed;right:max(20px,calc((100vw - 860px)/2));bottom:calc(22px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:var(--green);color:#fff;padding:15px 20px;font-weight:800;box-shadow:0 7px 24px #16865b40}
+form{display:grid;gap:12px}.field{display:grid;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}.budgetline{height:8px;background:#edf1ee;border-radius:99px;overflow:hidden;margin:9px 0}.budgetline span{height:100%;display:block;background:var(--green);border-radius:99px}.budgetline span.over{background:var(--red)}
+.notice{background:#fff8e8;border:1px solid #f1dfb5;color:#76520a;border-radius:13px;padding:12px;font-size:13px;margin:12px 0}.goodnotice{background:var(--green2);border:1px solid #cce8d7;color:#176343;border-radius:13px;padding:12px;font-size:13px;margin:12px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+@media(min-width:650px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.card.wide{grid-column:auto}.app{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">CashFlow</div><div class="sub">PERSONAL FINANCE</div></div><span class="pill">V1 · INR ₹</span></header>
+<nav class="tabs" aria-label="Main navigation">
+<button class="tab active" data-page="home">Overview</button><button class="tab" data-page="transactions">Transactions</button><button class="tab" data-page="budgets">Budgets</button><button class="tab" data-page="backup">Backup & settings</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="monthrow"><button id="prevMonth" aria-label="Previous month">‹</button><b id="monthLabel"></b><button id="nextMonth" aria-label="Next month">›</button></div>
+<div class="cards">
+<div class="card"><div class="label">Income</div><div class="amount green" id="incomeTotal">₹0</div></div>
+<div class="card"><div class="label">Expenses</div><div class="amount red" id="expenseTotal">₹0</div></div>
+<div class="card wide"><div class="label">Available balance · selected month</div><div class="amount" id="balanceTotal">₹0</div></div>
+</div>
+<div class="sectionhead"><h2>Recent transactions</h2><button class="linkbtn" data-goto="transactions">See all</button></div>
+<div id="recentList"></div>
+</section>
+<section id="transactions" class="page">
+<div class="sectionhead"><h2>Transactions</h2><span class="small" id="transactionCount"></span></div>
+<div class="field" style="margin-bottom:12px"><input id="searchTransactions" placeholder="Search transactions…" aria-label="Search transactions"></div>
+<div id="allTransactions"></div>
+</section>
+<section id="budgets" class="page">
+<div class="sectionhead"><h2>Monthly budgets</h2></div>
+<p class="small">Set a spending limit for each category. Spending is calculated from expense transactions in the selected month.</p>
+<div class="monthrow"><button id="budgetPrev">‹</button><b id="budgetMonthLabel"></b><button id="budgetNext">›</button></div>
+<div id="budgetList"></div>
+<div class="panel">
+<h3 style="margin:0 0 10px">Set a category budget</h3>
+<form id="budgetForm">
+<div class="field"><label for="budgetCategory">Category</label><select id="budgetCategory"></select></div>
+<div class="field"><label for="budgetAmount">Monthly limit (₹)</label><input id="budgetAmount" type="number" min="1" step="1" required placeholder="e.g. 5000"></div>
+<button class="primary" type="submit">Save budget</button>
+</form>
+</div>
+</section>
+<section id="backup" class="page">
+<div class="sectionhead"><h2>Backup & settings</h2></div>
+<div id="backupStatus" class="goodnotice">Your data is stored locally on this device.</div>
+<div class="panel">
+<h3 style="margin:0 0 6px">Weekly backup</h3>
+<p class="small">Export a backup file, then upload it to your own Google Drive. CashFlow does not connect to Drive or upload anything automatically.</p>
+<div class="actions"><button class="primary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Restore backup</button><input id="importFile" class="hidden" type="file" accept="application/json,.json"></div>
+<p class="small" id="lastBackup">No backup recorded on this device yet.</p>
+</div>
+<div class="panel">
+<h3 style="margin:0 0 6px">Your data</h3>
+<p class="small">Transactions and budgets are stored in this browser's IndexedDB. Clearing browser data, uninstalling the app or changing devices may remove access to local records. Export backups regularly.</p>
+<div class="actions"><button class="danger" id="deleteAllBtn">Delete all app data</button></div>
+</div>
+<div class="panel">
+<h3 style="margin:0 0 6px">Privacy</h3>
+<p class="small">This prototype has no login, analytics, advertising, bank connection or app server. Backups are plain, unencrypted JSON files. Anyone with access to a backup file can read it. Protect your device and Google account.</p>
+</div>
+</section>
+</main>
+<button class="fab" id="addBtn">＋ Add transaction</button>
+</div>
+
+<dialog id="transactionDialog" style="border:0;border-radius:20px;padding:20px;width:min(94vw,460px);box-shadow:0 20px 70px #10251b40">
+<form id="transactionForm">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="dialogTitle" style="margin:0;font-size:19px">Add transaction</h2><button type="button" class="linkbtn" id="closeDialog">Close</button></div>
+<input id="editId" type="hidden">
+<div class="two">
+<div class="field"><label for="type">Type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+<div class="field"><label for="amount">Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+</div>
+<div class="field"><label for="title">Description</label><input id="title" maxlength="70" required placeholder="e.g. Groceries"></div>
+<div class="two">
+<div class="field"><label for="category">Category</label><select id="category"></select></div>
+<div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+</div>
+<div class="field"><label for="account">Account</label><select id="account"><option>Cash</option><option>Bank</option><option>Credit card</option><option>Other</option></select></div>
+<div class="field"><label for="note">Note (optional)</label><input id="note" maxlength="180" placeholder="Add a note"></div>
+<button class="primary" type="submit">Save transaction</button>
+</form>
+</dialog>
+<script>
+const DB_NAME='cashflow-local-v1', DB_VERSION=1;
+const CATEGORIES={expense:['Food','Groceries','Transport','Shopping','Bills','Health','Entertainment','Education','Home','Other'],income:['Salary','Business','Investment','Gift','Other']};
+let db, selectedMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1), transactions=[], budgets={};
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
+const dateISO=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const monthKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+const monthText=d=>d.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('transactions')){const s=d.createObjectStore('transactions',{keyPath:'id'});s.createIndex('date','date')}if(!d.objectStoreNames.contains('budgets'))d.createObjectStore('budgets',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function all(name){return new Promise((resolve,reject)=>{const r=store(name).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function put(name,value){return new Promise((resolve,reject)=>{const t=db.transaction(name,'readwrite');t.objectStore(name).put(value);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+function del(name,key){return new Promise((resolve,reject)=>{const t=db.transaction(name,'readwrite');t.objectStore(name).delete(key);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+async function refresh(){transactions=await all('transactions');const b=await all('budgets');budgets={};b.forEach(x=>budgets[x.key]=x.amount);render()}
+function monthTx(){const k=monthKey(selectedMonth);return transactions.filter(t=>t.date.startsWith(k))}
+function render(){ $('monthLabel').textContent=monthText(selectedMonth);$('budgetMonthLabel').textContent=monthText(selectedMonth);
+ const tx=monthTx(),inc=tx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0),exp=tx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+ $('incomeTotal').textContent=money(inc);$('expenseTotal').textContent=money(exp);$('balanceTotal').textContent=money(inc-exp);
+ const sorted=[...transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+ $('recentList').innerHTML=sorted.slice(0,5).map(itemHTML).join('')||'<div class="empty">No transactions yet. Add your first income or expense.</div>';
+ renderAll();renderBudgets();updateBackupStatus();
+}
+function itemHTML(t){const sign=t.type==='income'?'+':'−';return `<div class="rowitem"><div class="ico">${t.type==='income'?'↗':'↘'}</div><div class="rowmain"><b>${esc(t.title)}</b><small>${esc(t.category)} · ${esc(t.date)} · ${esc(t.account)}</small></div><div class="rowamt ${t.type==='income'?'green':'red'}">${sign}${money(t.amount)}</div><button class="linkbtn" data-edit="${t.id}" aria-label="Edit ${esc(t.title)}">Edit</button></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderAll(){const q=$('searchTransactions').value.toLowerCase();const list=[...transactions].filter(t=>(t.title+' '+t.category+' '+t.note).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));$('transactionCount').textContent=`${list.length} records`;$('allTransactions').innerHTML=list.map(itemHTML).join('')||'<div class="empty">No matching transactions.</div>'}
+function renderBudgets(){const tx=monthTx().filter(t=>t.type==='expense');const cats=[...new Set([...Object.keys(budgets),...CATEGORIES.expense])];$('budgetList').innerHTML=cats.map(c=>{const limit=budgets[c]||0,spent=tx.filter(t=>t.category===c).reduce((a,t)=>a+t.amount,0);if(!limit&&!spent)return '';const pct=limit?Math.min(100,spent/limit*100):100;return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(c)}</b><span class="small">${money(spent)}${limit?' / '+money(limit):' · No limit set'}</span></div><div class="budgetline"><span class="${limit&&spent>limit?'over':''}" style="width:${pct}%"></span></div><div class="small">${limit?(spent>limit?'Over budget by '+money(spent-limit):money(limit-spent)+' remaining'):'Set a limit below'}</div></div>`}).join('')||'<div class="empty">No budgets set and no spending yet.</div>'}
+function fillCategories(type,selected){const arr=CATEGORIES[type];$('category').innerHTML=arr.map(c=>`<option ${c===selected?'selected':''}>${c}</option>`).join('')}
+function fillBudgetCats(){$('budgetCategory').innerHTML=CATEGORIES.expense.map(c=>`<option>${c}</option>`).join('')}
+function updateBackupStatus(){const last=Number(localStorage.getItem('cashflow_last_backup')||0);const due=!last||Date.now()-last>7*86400000;$('backupStatus').className=due?'notice':'goodnotice';$('backupStatus').textContent=due?'Backup due: export a backup and upload it to Google Drive.':'Backup recorded on this device. Keep your weekly backup routine.';$('lastBackup').textContent=last?'Last export recorded: '+new Date(last).toLocaleString():'No backup recorded on this device yet.'}
+function goto(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));$('addBtn').classList.toggle('hidden',page==='backup');}
+function openForm(t){$('transactionForm').reset();$('editId').value=t?.id||'';$('dialogTitle').textContent=t?'Edit transaction':'Add transaction';$('type').value=t?.type||'expense';fillCategories($('type').value,t?.category);$('amount').value=t?.amount??'';$('title').value=t?.title||'';$('date').value=t?.date||dateISO(new Date());$('account').value=t?.account||'Cash';$('note').value=t?.note||'';$('transactionDialog').showModal()}
+$('type').addEventListener('change',e=>fillCategories(e.target.value));
+$('transactionForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('editId').value||crypto.randomUUID();const old=transactions.find(t=>t.id===id);await put('transactions',{id,type:$('type').value,amount:Number($('amount').value),title:$('title').value.trim(),category:$('category').value,date:$('date').value,account:$('account').value,note:$('note').value.trim(),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()});$('transactionDialog').close();await refresh()});
+$('closeDialog').onclick=()=>$('transactionDialog').close();$('addBtn').onclick=()=>openForm();$('searchTransactions').oninput=renderAll;
+document.body.addEventListener('click',async e=>{const edit=e.target.closest('[data-edit]');if(edit){const t=transactions.find(x=>x.id===edit.dataset.edit);if(t)openForm(t)}const go=e.target.closest('[data-goto]');if(go)goto(go.dataset.goto)});
+function shiftMonth(n){selectedMonth=new Date(selectedMonth.getFullYear(),selectedMonth.getMonth()+n,1);render()}
+$('prevMonth').onclick=()=>shiftMonth(-1);$('nextMonth').onclick=()=>shiftMonth(1);$('budgetPrev').onclick=()=>shiftMonth(-1);$('budgetNext').onclick=()=>shiftMonth(1);
+$('budgetForm').onsubmit=async e=>{e.preventDefault();await put('budgets',{key:$('budgetCategory').value,amount:Number($('budgetAmount').value)});$('budgetAmount').value='';await refresh()};
+$('exportBtn').onclick=async()=>{const payload={app:'CashFlow',schemaVersion:1,exportedAt:new Date().toISOString(),currency:'INR',transactions:await all('transactions'),budgets:await all('budgets')};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`cashflow-backup-${dateISO(new Date())}.json`;a.click();URL.revokeObjectURL(url);localStorage.setItem('cashflow_last_backup',String(Date.now()));updateBackupStatus()};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='CashFlow'||data.schemaVersion!==1||!Array.isArray(data.transactions)||!Array.isArray(data.budgets))throw Error('This is not a supported CashFlow backup.');if(!confirm(`Restore ${data.transactions.length} transactions and ${data.budgets.length} budgets? Existing records with matching IDs/keys will be replaced; other records will remain.`))return;for(const t of data.transactions){if(!t.id||!['income','expense'].includes(t.type)||!Number.isFinite(t.amount)||t.amount<=0||!t.date)throw Error('Backup contains an invalid transaction.');await put('transactions',t)}for(const b of data.budgets){if(!b.key||!Number.isFinite(b.amount)||b.amount<=0)throw Error('Backup contains an invalid budget.');await put('budgets',b)}localStorage.setItem('cashflow_last_backup',String(Date.now()));await refresh();alert('Backup restored successfully.')}catch(err){alert('Could not restore backup: '+err.message)}finally{e.target.value=''}};
+$('deleteAllBtn').onclick=async()=>{if(!confirm('Permanently delete all CashFlow transactions and budgets from this browser? Export a backup first if needed.'))return;const t=db.transaction(['transactions','budgets'],'readwrite');t.objectStore('transactions').clear();t.objectStore('budgets').clear();t.oncomplete=async()=>{localStorage.removeItem('cashflow_last_backup');await refresh();alert('All CashFlow data has been deleted from this browser.')}}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>goto(t.dataset.page));
+document.querySelectorAll('[data-goto]').forEach(t=>t.onclick=()=>goto(t.dataset.goto));
+(async()=>{try{if(!('indexedDB'in window))throw Error('IndexedDB is unavailable in this browser.');db=await openDB();fillBudgetCats();await refresh();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){document.querySelector('main').innerHTML='<div class="notice">CashFlow could not start: '+esc(e.message)+'. Please open it in a modern browser using a secure HTTPS address.</div>'}})();
+</script>
+</body>
+</html>

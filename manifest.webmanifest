@@ -1,0 +1,9 @@
+{
+  "name": "CashFlow \u2013 Personal Finance Tracker",
+  "short_name": "CashFlow",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f6",
+  "theme_color": "#16865b",
+  "description": "Local-first expense tracker and budget planner in INR."
+}
